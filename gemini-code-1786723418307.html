@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IronTrack - App de Treino</title>
+    <style>
+        /* ==========================================================================
+           1. VARIÁVEIS GLORAIS E RESET DE CSS
+           ========================================================================== */
+        :root {
+            --primary: #FFE600;        /* Amarelo Vibrante / Destaques */
+            --primary-hover: #D4BE00;
+            --bg-main: #121214;        /* Fundo escuro principial */
+            --bg-card: #1E1E22;        /* Fundo de cards e elementos */
+            --bg-input: #29292E;       /* Fundo de inputs */
+            --text-main: #FFFFFF;     /* Texto principal */
+            --text-muted: #A8A8B3;    /* Texto secundário/apagado */
+            --border: #323238;         /* Bordas discretas */
+            --accent-green: #04D361;   /* Confirmações / Sucesso */
+            --accent-red: #F75A68;     /* Exclusão / Alertas */
+            --radius-sm: 8px;
+            --radius-md: 16px;
+            --radius-lg: 24px;
+            --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-family);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            overflow-x: hidden;
+            padding-bottom: 80px; /* Espaço para a bottom bar */
+        }
+
+        /* ==========================================================================
+           2. NAVEGAÇÃO E LAYOUT
+           ========================================================================== */
+        .app-header {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.3rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo span { color: var(--primary); }
+
+        .main-container {
+            max-width: 800px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 20px 16px;
+            flex: 1;
+        }
+
+        /* Navegação Inferior (Mobile) */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: var(--bg-card);
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            z-index: 100;
+        }
+
+        .nav-item {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            gap: 4px;
+            transition: color 0.2s;
+            width: 20%;
+        }
+
+        .nav-item.active { color: var(--primary); }
+        .nav-item .icon { font-size: 1.3rem; }
+
+        /* Ajustes para Desktop (Sidebar) */
+        @media (min-width: 768px) {
+            body {
+                flex-direction: row;
+                padding-bottom: 0;
+            }
+            .bottom-nav {
+                position: static;
+                width: 240px;
+                flex-direction: column;
+                justify-content: flex-start;
+                padding: 20px 10px;
+                border-top: none;
+                border-right: 1px solid var(--border);
+                gap: 10px;
+            }
+            .nav-item {
+                flex-direction: row;
+                width: 100%;
+                padding: 12px 16px;
+                border-radius: var(--radius-sm);
+                font-size: 1rem;
+                gap: 12px;
+            }
+            .nav-item.active {
+                background-color: var(--bg-input);
+            }
+            .app-header { display: none; }
+            .main-container { padding: 40px; }
+        }
+
+        /* ==========================================================================
+           3. COMPONENTES VISUAIS (CARDS, BOTÕES, BADGES)
+           ========================================================================== */
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            margin-bottom: 16px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: #000;
+            border: none;
+            border-radius: var(--radius-sm);
+            padding: 14px 20px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            transition: transform 0.1s, background-color 0.2s;
+        }
+
+        .btn:active { transform: scale(0.98); }
+        .btn-secondary {
+            background-color: var(--bg-input);
+            color: var(--text-main);
+        }
+        .btn-danger {
+            background-color: transparent;
+            color: var(--accent-red);
+            border: 1px solid var(--accent-red);
+        }
+
+        .badge-pr {
+            background: linear-gradient(135deg, #FFE600, #FF9900);
+            color: #000;
+            font-size: 0.75rem;
+            font-weight: 800;
+            padding: 4px 8px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .grid-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-top: 4px;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        /* ==========================================================================
+           4. CRONÔMETRO DE DESCANSO
+           ========================================================================== */
+        .timer-banner {
+            background: var(--primary);
+            color: #000;
+            padding: 16px;
+            border-radius: var(--radius-md);
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .timer-display {
+            font-size: 2.5rem;
+            font-weight: 900;
+            font-mono: monospace;
+        }
+
+        .timer-controls {
+            display: flex;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .timer-btn {
+            background: rgba(0,0,0,0.15);
+            border: none;
+            color: #000;
+            font-weight: 700;
+            padding: 8px;
+            border-radius: var(--radius-sm);
+            flex: 1;
+            cursor: pointer;
+        }
+
+        /* ==========================================================================
+           5. CONTROLES DE EXERCÍCIO (INCREMENTO/DECREMENTO)
+           ========================================================================== */
+        .counter-group {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--bg-input);
+            border-radius: var(--radius-sm);
+            padding: 8px 12px;
+            margin-bottom: 12px;
+        }
+
+        .counter-btn {
+            background: var(--border);
+            color: var(--text-main);
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .counter-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        /* ==========================================================================
+           6. FORMULÁRIOS & INPUTS
+           ========================================================================== */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text-main);
+            font-size: 1rem;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        /* Lista de Séries */
+        .set-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .set-row.done {
+            opacity: 0.5;
+        }
+
+        .canvas-container {
+            width: 100%;
+            height: 200px;
+            position: relative;
+        }
+
+        canvas {
+            width: 100% !important;
+            height: 100% !important;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="app-header">
+        <div class="logo">⚡ IRON<span>TRACK</span></div>
+        <div id="user-badge" style="font-size: 0.85rem; color: var(--text-muted);">Atleta</div>
+    </header>
+
+    <main class="main-container">
+
+        <section id="dashboard" class="tab-content active">
+            <h2 style="font-size: 1.8rem; margin-bottom: 4px;">Olá, <span id="dash-user-name">Atleta</span> 🔥</h2>
+            <p style="color: var(--text-muted); margin-bottom: 20px;">Pronto para o treino de hoje?</p>
+
+            <div class="card" style="border-left: 4px solid var(--primary);">
+                <div class="card-header">
+                    <span class="card-title">TREINO RECOMENDADO</span>
+                    <span style="font-size: 0.8rem; color: var(--primary); font-weight: bold;">HOJE</span>
+                </div>
+                <h3 id="dash-suggested-workout" style="font-size: 1.4rem; margin-bottom: 12px;">Carregando...</h3>
+                <button class="btn" onclick="startWorkoutFromDash()">INICIAR TREINO AGORA 🏋️</button>
+            </div>
+
+            <div class="grid-stats">
+                <div class="stat-card">
+                    <div class="stat-label">Treinos / Semana</div>
+                    <div class="stat-value" id="dash-weekly-count">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Volume Total</div>
+                    <div class="stat-value" id="dash-volume">0 kg</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Última Duração</div>
+                    <div class="stat-value" id="dash-last-duration">0m</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Recordes Totais</div>
+                    <div class="stat-value" id="dash-pr-count">0</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">📊 Frequência Semanal</span>
+                </div>
+                <div class="canvas-container">
+                    <canvas id="weeklyChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section id="workouts" class="tab-content">
+            <div class="card-header" style="margin-bottom: 20px;">
+                <h2>Meus Treinos</h2>
+                <button class="btn" style="width: auto; padding: 8px 16px;" onclick="openNewWorkoutModal()">+ Criar Novo</button>
+            </div>
+
+            <div id="workouts-list">
+                </div>
+        </section>
+
+        <section id="active-workout" class="tab-content">
+            <div id="timer-banner" class="timer-banner" style="display: none;">
+                <span style="font-weight: 800; font-size: 0.85rem; text-transform: uppercase;">⏱️ Tempo de Descanso</span>
+                <div id="timer-display" class="timer-display">01:00</div>
+                <div class="timer-controls">
+                    <button class="timer-btn" onclick="adjustTimer(-15)">-15s</button>
+                    <button class="timer-btn" onclick="adjustTimer(15)">+15s</button>
+                    <button class="timer-btn" onclick="skipTimer()">Pular ⏭️</button>
+                </div>
+            </div>
+
+            <div class="card-header">
+                <div>
+                    <h2 id="active-workout-title">Treino A</h2>
+                    <span id="active-workout-timer" style="color: var(--text-muted); font-size: 0.9rem;">Tempo: 00:00</span>
+                </div>
+                <button class="btn btn-secondary" style="width: auto; padding: 6px 12px; font-size: 0.8rem;" onclick="cancelWorkout()">Cancelar</button>
+            </div>
+
+            <div id="active-exercise-container" style="margin-top: 16px;">
+                </div>
+        </section>
+
+        <section id="evolution" class="tab-content">
+            <h2>Evolução & Recordes</h2>
+            <p style="color: var(--text-muted); margin-bottom: 20px;">Acompanhe suas cargas e marcas pessoais.</p>
+
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">🏆 Meus Recordes Pessoais (PRs)</span>
+                </div>
+                <div id="pr-list">
+                    </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">📈 Histórico de Carga por Exercício</span>
+                </div>
+                <div class="form-group">
+                    <label>Selecione o Exercício:</label>
+                    <select id="exercise-chart-select" class="form-control" onchange="renderExerciseChart()">
+                        </select>
+                </div>
+                <div class="canvas-container">
+                    <canvas id="evolutionChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section id="history" class="tab-content">
+            <h2>Histórico de Sessões</h2>
+            <p style="color: var(--text-muted); margin-bottom: 20px;">Registro de todos os treinos concluídos.</p>
+            <div id="history-list">
+                </div>
+        </section>
+
+        <section id="profile" class="tab-content">
+            <h2>Meu Perfil</h2>
+            <p style="color: var(--text-muted); margin-bottom: 20px;">Atualize seus dados corporais e metas.</p>
+
+            <div class="card">
+                <form id="profile-form" onsubmit="saveProfile(event)">
+                    <div class="form-group">
+                        <label>Nome Completo</label>
+                        <input type="text" id="prof-name" class="form-control" required>
+                    </div>
+                    <div class="grid-stats" style="grid-template-columns: 1fr 1fr;">
+                        <div class="form-group">
+                            <label>Peso (kg)</label>
+                            <input type="number" step="0.1" id="prof-weight" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Altura (cm)</label>
+                            <input type="number" id="prof-height" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Objetivo Principal</label>
+                        <select id="prof-goal" class="form-control">
+                            <option value="Hipertrofia">Hipertrofia (Ganho Muscular)</option>
+                            <option value="Força">Força Máxima</option>
+                            <option value="Emagrecimento">Emagrecimento / Definição</option>
+                            <option value="Resistência">Resistência Física</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn">Salvar Alterações</button>
+                </form>
+            </div>
+
+            <div class="card" style="border: 1px solid var(--accent-red);">
+                <div class="card-title" style="color: var(--accent-red); margin-bottom: 8px;">Área de Perigo</div>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">Isso irá apagar todo o histórico de treinos e configurações armazenadas no navegador.</p>
+                <button class="btn btn-danger" onclick="resetAllData()">Redefinir Dados de Fábrica</button>
+            </div>
+        </section>
+
+    </main>
+
+    <nav class="bottom-nav">
+        <button class="nav-item active" onclick="switchTab('dashboard')">
+            <span class="icon">🏠</span>
+            <span>Início</span>
+        </button>
+        <button class="nav-item" onclick="switchTab('workouts')">
+            <span class="icon">🏋️</span>
+            <span>Treinos</span>
+        </button>
+        <button class="nav-item" onclick="switchTab('evolution')">
+            <span class="icon">📊</span>
+            <span>Evolução</span>
+        </button>
+        <button class="nav-item" onclick="switchTab('history')">
+            <span class="icon">📜</span>
+            <span>Histórico</span>
+        </button>
+        <button class="nav-item" onclick="switchTab('profile')">
+            <span class="icon">👤</span>
+            <span>Perfil</span>
+        </button>
+    </nav>
+
+    <script>
+        /* --- ESTADO GLOBAL DA APLICAÇÃO --- */
+        let appData = {
+            profile: { name: "Atleta", weight: 75, height: 175, goal: "Hipertrofia" },
+            workouts: [],
+            history: [],
+            prs: {} // { "Nome Exercício": cargaMax }
+        };
+
+        // Dados Iniciais demonstrativos (somente na 1ª inicialização)
+        const initialDefaultData = {
+            profile: { name: "Alexandre", weight: 80, height: 180, goal: "Hipertrofia" },
+            workouts: [
+                {
+                    id: "w1",
+                    name: "Treino A - Peito e Tríceps",
+                    exercises: [
+                        { name: "Supino Reto com Barra", sets: 3, reps: 10, rest: 60, weight: 60, obs: "Focar na concêntrica" },
+                        { name: "Supino Inclinado Halteres", sets: 3, reps: 12, rest: 60, weight: 22, obs: "" },
+                        { name: "Tríceps Pulley", sets: 4, reps: 12, rest: 45, weight: 35, obs: "" }
+                    ]
+                },
+                {
+                    id: "w2",
+                    name: "Treino B - Costas e Bíceps",
+                    exercises: [
+                        { name: "Puxada Frontal", sets: 4, reps: 10, rest: 60, weight: 50, obs: "Cadência 2x2" },
+                        { name: "Remada Curvada", sets: 3, reps: 10, rest: 60, weight: 40, obs: "" },
+                        { name: "Rosca Direta", sets: 3, reps: 12, rest: 45, weight: 14, obs: "" }
+                    ]
+                }
+            ],
+            history: [
+                {
+                    id: "h1",
+                    workoutName: "Treino A - Peito e Tríceps",
+                    date: new Date(Date.now() - 86400000 * 2).toISOString(), // 2 dias atrás
+                    durationSeconds: 2700,
+                    totalVolume: 3200,
+                    details: [
+                        { name: "Supino Reto com Barra", maxWeight: 60, setsCompleted: 3 }
+                    ]
+                }
+            ],
+            prs: {
+                "Supino Reto com Barra": 60,
+                "Puxada Frontal": 50,
+                "Rosca Direta": 14
+            }
+        };
+
+        /* --- CONTROLE DE SESSÃO ATIVA DO TREINO --- */
+        let activeSession = {
+            workoutId: null,
+            startTime: null,
+            timerInterval: null,
+            currentExerciseIndex: 0,
+            currentSetIndex: 1,
+            completedSets: [],
+            totalVolume: 0
+        };
+
+        let restTimerInterval = null;
+        let restTimeRemaining = 0;
+
+        /* --- INICIALIZAÇÃO DA APLICAÇÃO --- */
+        window.addEventListener("DOMContentLoaded", () => {
+            loadData();
+            switchTab('dashboard');
+        });
+
+        /* --- PERSISTÊNCIA (localStorage) --- */
+        function loadData() {
+            const saved = localStorage.getItem("irontrack_data");
+            if (saved) {
+                try {
+                    appData = JSON.parse(saved);
+                } catch(e) {
+                    console.error("Erro ao ler localStorage. Carregando padrões.", e);
+                    appData = initialDefaultData;
+                }
+            } else {
+                // Primeira utilização
+                appData = initialDefaultData;
+                saveData();
+            }
+            updateProfileUI();
+        }
+
+        function saveData() {
+            localStorage.setItem("irontrack_data", JSON.stringify(appData));
+        }
+
+        function resetAllData() {
+            if (confirm("Deseja realmente apagar TODOS os seus dados? Esta ação não pode ser desfeita.")) {
+                localStorage.removeItem("irontrack_data");
+                location.reload();
+            }
+        }
+
+        /* --- GERENCIAMENTO DE NAVEGAÇÃO --- */
+        function switchTab(tabId) {
+            document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
+            document.querySelectorAll(".nav-item").forEach(el => el.classList.remove("active"));
+
+            const targetTab = document.getElementById(tabId);
+            if(targetTab) targetTab.classList.add("active");
+
+            // Atualiza o estado visual do botão na barra inferior
+            const activeNav = Array.from(document.querySelectorAll(".nav-item")).find(
+                btn => btn.getAttribute("onclick").includes(tabId)
+            );
+            if (activeNav) activeNav.classList.add("active");
+
+            // Executa inicializadores específicos de cada tela
+            if (tabId === "dashboard") renderDashboard();
+            if (tabId === "workouts") renderWorkoutsList();
+            if (tabId === "evolution") renderEvolution();
+            if (tabId === "history") renderHistory();
+            if (tabId === "profile") populateProfileForm();
+        }
+
+        /* --- DASHBOARD --- */
+        function renderDashboard() {
+            document.getElementById("dash-user-name").innerText = appData.profile.name || "Atleta";
+            
+            // Sugestão de treino (rotativa simples com base no número do histórico)
+            if (appData.workouts.length > 0) {
+                const nextIndex = appData.history.length % appData.workouts.length;
+                document.getElementById("dash-suggested-workout").innerText = appData.workouts[nextIndex].name;
+            } else {
+                document.getElementById("dash-suggested-workout").innerText = "Nenhum treino cadastrado";
+            }
+
+            // Estatísticas rápidas
+            const sevenDaysAgo = new Date();
+            sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+            const recentHistory = appData.history.filter(h => new Date(h.date) >= sevenDaysAgo);
+
+            document.getElementById("dash-weekly-count").innerText = recentHistory.length;
+            
+            const totalVol = recentHistory.reduce((sum, item) => sum + (item.totalVolume || 0), 0);
+            document.getElementById("dash-volume").innerText = totalVol > 0 ? `${totalVol} kg` : "0 kg";
+
+            if (appData.history.length > 0) {
+                const last = appData.history[0];
+                const mins = Math.floor((last.durationSeconds || 0) / 60);
+                document.getElementById("dash-last-duration").innerText = `${mins} min`;
+            } else {
+                document.getElementById("dash-last-duration").innerText = "0 min";
+            }
+
+            document.getElementById("dash-pr-count").innerText = Object.keys(appData.prs || {}).length;
+
+            renderWeeklyChart();
+        }
+
+        function startWorkoutFromDash() {
+            if (appData.workouts.length === 0) {
+                alert("Cadastre um treino primeiro!");
+                switchTab('workouts');
+                return;
+            }
+            const nextIndex = appData.history.length % appData.workouts.length;
+            startWorkout(appData.workouts[nextIndex].id);
+        }
+
+        /* --- RENDERIZAÇÃO DE GRÁFICO (CANVAS SIMPLES) --- */
+        function renderWeeklyChart() {
+            const canvas = document.getElementById("weeklyChart");
+            if (!canvas) return;
+            const ctx = canvas.getContext("2d");
+            
+            // Ajusta dimensões do canvas para a resolução da tela
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = 180;
+
+            const days = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+            const counts = [0, 0, 0, 0, 0, 0, 0];
+
+            // Mapeia histórico dos últimos 7 dias
+            appData.history.forEach(item => {
+                const d = new Date(item.date);
+                counts[d.getDay()] += 1;
+            });
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const barWidth = 30;
+            const gap = (canvas.width - (barWidth * 7)) / 8;
+
+            counts.forEach((val, idx) => {
+                const x = gap + idx * (barWidth + gap);
+                const maxH = 100;
+                const h = val > 0 ? (val / Math.max(...counts, 1)) * maxH : 8; // Altura mínima visível
+                const y = canvas.height - h - 30;
+
+                // Barra
+                ctx.fillStyle = val > 0 ? "#FFE600" : "#29292E";
+                ctx.beginPath();
+                ctx.roundRect(x, y, barWidth, h, 4);
+                ctx.fill();
+
+                // Rótulo do dia
+                ctx.fillStyle = "#A8A8B3";
+                ctx.font = "12px sans-serif";
+                ctx.textAlign = "center";
+                ctx.fillText(days[idx], x + barWidth/2, canvas.height - 10);
+            });
+        }
+
+        /* --- GERENCIAR TREINOS (CRUD) --- */
+        function renderWorkoutsList() {
+            const container = document.getElementById("workouts-list");
+            container.innerHTML = "";
+
+            if (appData.workouts.length === 0) {
+                container.innerHTML = `<p style="color: var(--text-muted);">Nenhum treino criado ainda. Clique em "+ Criar Novo".</p>`;
+                return;
+            }
+
+            appData.workouts.forEach(w => {
+                const card = document.createElement("div");
+                card.className = "card";
+                card.innerHTML = `
+                    <div class="card-header">
+                        <span class="card-title">${w.name}</span>
+                        <button style="background:none; border:none; color:var(--accent-red); cursor:pointer;" onclick="deleteWorkout('${w.id}')">Excluir</button>
+                    </div>
+                    <p style="color: var(--text-muted); font-size:0.85rem; margin-bottom: 12px;">${w.exercises.length} Exercícios cadastrados</p>
+                    <div style="display:flex; gap:8px;">
+                        <button class="btn" onclick="startWorkout('${w.id}')">Iniciar Treino 🏋️</button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function openNewWorkoutModal() {
+            const name = prompt("Nome do Novo Treino (ex: Treino C - Pernas):");
+            if (!name) return;
+
+            const newW = {
+                id: "w_" + Date.now(),
+                name: name,
+                exercises: []
+            };
+
+            // Solicitar pelo menos 1 exercício básico
+            let adding = true;
+            while(adding) {
+                const exName = prompt("Nome do Exercício (ou cancele para encerrar):");
+                if(!exName) { adding = false; break; }
+                const sets = parseInt(prompt("Número de Séries:", "3")) || 3;
+                const reps = parseInt(prompt("Repetições Meta:", "10")) || 10;
+                const weight = parseFloat(prompt("Carga Inicial (kg):", "10")) || 0;
+
+                newW.exercises.push({
+                    name: exName,
+                    sets: sets,
+                    reps: reps,
+                    weight: weight,
+                    rest: 60,
+                    obs: ""
+                });
+
+                adding = confirm("Deseja adicionar mais um exercício a este treino?");
+            }
+
+            appData.workouts.push(newW);
+            saveData();
+            renderWorkoutsList();
+        }
+
+        function deleteWorkout(id) {
+            if(confirm("Tem certeza que deseja excluir este treino?")) {
+                appData.workouts = appData.workouts.filter(w => w.id !== id);
+                saveData();
+                renderWorkoutsList();
+            }
+        }
+
+        /* --- SESSÃO DE TREINO ATIVO --- */
+        function startWorkout(workoutId) {
+            const workout = appData.workouts.find(w => w.id === workoutId);
+            if (!workout || workout.exercises.length === 0) {
+                alert("Este treino não possui exercícios cadastrados.");
+                return;
+            }
+
+            activeSession = {
+                workoutId: workout.id,
+                workoutName: workout.name,
+                startTime: new Date(),
+                currentExerciseIndex: 0,
+                currentSetIndex: 1,
+                completedSets: [],
+                totalVolume: 0,
+                exercises: JSON.parse(JSON.stringify(workout.exercises)) // Cópia profunda
+            };
+
+            switchTab('active-workout');
+            startWorkoutTimer();
+            renderActiveExercise();
+        }
+
+        function startWorkoutTimer() {
+            if (activeSession.timerInterval) clearInterval(activeSession.timerInterval);
+            activeSession.timerInterval = setInterval(() => {
+                const elapsedSeconds = Math.floor((new Date() - activeSession.startTime) / 1000);
+                const m = String(Math.floor(elapsedSeconds / 60)).padStart(2, '0');
+                const s = String(elapsedSeconds % 60).padStart(2, '0');
+                document.getElementById("active-workout-timer").innerText = `Tempo: ${m}:${s}`;
+            }, 1000);
+        }
+
+        function renderActiveExercise() {
+            const container = document.getElementById("active-exercise-container");
+            const ex = activeSession.exercises[activeSession.currentExerciseIndex];
+            
+            document.getElementById("active-workout-title").innerText = activeSession.workoutName;
+
+            // Busca histórico prévio deste exercício
+            const lastRecord = appData.prs[ex.name] ? `${appData.prs[ex.name]} kg` : "Nenhum registro prévio";
+
+            container.innerHTML = `
+                <div class="card" style="border: 1px solid var(--primary);">
+                    <div class="card-header">
+                        <span class="card-title" style="font-size:1.3rem;">${ex.name}</span>
+                        <span style="font-size:0.85rem; color:var(--primary); font-weight:bold;">
+                            EXERCÍCIO ${activeSession.currentExerciseIndex + 1} DE ${activeSession.exercises.length}
+                        </span>
+                    </div>
+
+                    <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:16px;">
+                        📌 Recorde Atual: <strong>${lastRecord}</strong>
+                    </p>
+
+                    <div class="form-group">
+                        <label>CARGA UTILIZADA (KG)</label>
+                        <div class="counter-group">
+                            <button class="counter-btn" onclick="adjustValue('ex-weight', -1)">-</button>
+                            <span id="ex-weight" class="counter-value">${ex.weight}</span>
+                            <button class="counter-btn" onclick="adjustValue('ex-weight', 1)">+</button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>REPETIÇÕES REALIZADAS</label>
+                        <div class="counter-group">
+                            <button class="counter-btn" onclick="adjustValue('ex-reps', -1)">-</button>
+                            <span id="ex-reps" class="counter-value">${ex.reps}</span>
+                            <button class="counter-btn" onclick="adjustValue('ex-reps', 1)">+</button>
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 20px;">
+                        <span style="font-size: 0.85rem; color: var(--text-muted);">Progresso do Exercício:</span>
+                        <div style="display:flex; gap:8px; margin-top:8px;">
+                            ${renderSetIndicators(ex.sets, activeSession.currentSetIndex)}
+                        </div>
+                    </div>
+
+                    <button class="btn" onclick="completeSet()">✓ CONCLUIR SÉRIE ${activeSession.currentSetIndex}</button>
+                </div>
+            `;
+        }
+
+        function renderSetIndicators(totalSets, currentSet) {
+            let html = "";
+            for (let i = 1; i <= totalSets; i++) {
+                if (i < currentSet) {
+                    html += `<span style="background:var(--accent-green); color:#000; padding:4px 12px; border-radius:4px; font-weight:bold;">${i} ✅</span>`;
+                } else if (i === currentSet) {
+                    html += `<span style="background:var(--primary); color:#000; padding:4px 12px; border-radius:4px; font-weight:bold; border: 2px solid #fff;">${i} 🏋️</span>`;
+                } else {
+                    html += `<span style="background:var(--bg-input); color:var(--text-muted); padding:4px 12px; border-radius:4px;">${i}</span>`;
+                }
+            }
+            return html;
+        }
+
+        function adjustValue(elementId, delta) {
+            const el = document.getElementById(elementId);
+            let val = parseFloat(el.innerText) || 0;
+            val = Math.max(0, val + delta);
+            el.innerText = val;
+        }
+
+        function completeSet() {
+            const ex = activeSession.exercises[activeSession.currentExerciseIndex];
+            const currentWeight = parseFloat(document.getElementById("ex-weight").innerText);
+            const currentReps = parseInt(document.getElementById("ex-reps").innerText);
+
+            // Registro do Volume
+            activeSession.totalVolume += (currentWeight * currentReps);
+
+            // Verificação de Recorde Pessoal (PR)
+            const isNewPR = checkPR(ex.name, currentWeight);
+            if (isNewPR) {
+                alert(`🔥 NOVO RECORDE PESSOAL!\nVocê superou sua marca anterior no ${ex.name} com ${currentWeight} kg!`);
+            }
+
+            // Inicia descanso
+            startRestTimer(ex.rest || 60);
+
+            // Avança Séries ou Exercício
+            if (activeSession.currentSetIndex < ex.sets) {
+                activeSession.currentSetIndex++;
+                renderActiveExercise();
+            } else {
+                // Exercício Concluído! Avançar para o próximo
+                if (activeSession.currentExerciseIndex < activeSession.exercises.length - 1) {
+                    activeSession.currentExerciseIndex++;
+                    activeSession.currentSetIndex = 1;
+                    alert("Exercício concluído! Vamos para o próximo.");
+                    renderActiveExercise();
+                } else {
+                    // Treino Finalizado!
+                    finishWorkout();
+                }
+            }
+        }
+
+        function checkPR(exerciseName, weight) {
+            const currentRecord = appData.prs[exerciseName] || 0;
+            if (weight > currentRecord) {
+                appData.prs[exerciseName] = weight;
+                saveData();
+                return true;
+            }
+            return false;
+        }
+
+        /* --- TEMPORIZADOR DE DESCANSO --- */
+        function startRestTimer(seconds) {
+            restTimeRemaining = seconds;
+            const banner = document.getElementById("timer-banner");
+            const display = document.getElementById("timer-display");
+            banner.style.display = "flex";
+
+            if (restTimerInterval) clearInterval(restTimerInterval);
+
+            updateRestTimerDisplay();
+
+            restTimerInterval = setInterval(() => {
+                restTimeRemaining--;
+                if (restTimeRemaining <= 0) {
+                    clearInterval(restTimerInterval);
+                    banner.style.display = "none";
+                    // Alerta sonoro / vibracional simples via navegador
+                    if ("vibrate" in navigator) navigator.vibrate([200, 100, 200]);
+                    alert("⏰ Descanso finalizado! Hora da próxima série.");
+                } else {
+                    updateRestTimerDisplay();
+                }
+            }, 1000);
+        }
+
+        function updateRestTimerDisplay() {
+            const m = String(Math.floor(restTimeRemaining / 60)).padStart(2, '0');
+            const s = String(restTimeRemaining % 60).padStart(2, '0');
+            document.getElementById("timer-display").innerText = `${m}:${s}`;
+        }
+
+        function adjustTimer(delta) {
+            restTimeRemaining = Math.max(0, restTimeRemaining + delta);
+            updateRestTimerDisplay();
+        }
+
+        function skipTimer() {
+            if (restTimerInterval) clearInterval(restTimerInterval);
+            document.getElementById("timer-banner").style.display = "none";
+        }
+
+        /* --- FINALIZAÇÃO DO TREINO --- */
+        function finishWorkout() {
+            clearInterval(activeSession.timerInterval);
+            if (restTimerInterval) clearInterval(restTimerInterval);
+            document.getElementById("timer-banner").style.display = "none";
+
+            const duration = Math.floor((new Date() - activeSession.startTime) / 1000);
+
+            // Monta o objeto de histórico
+            const historyEntry = {
+                id: "h_" + Date.now(),
+                workoutName: activeSession.workoutName,
+                date: new Date().toISOString(),
+                durationSeconds: duration,
+                totalVolume: activeSession.totalVolume,
+                exercisesCount: activeSession.exercises.length
+            };
+
+            appData.history.unshift(historyEntry); // Adiciona no início da lista
+            saveData();
+
+            alert(`🎉 PARABÉNS! Treino concluído com sucesso!\n\n⏱️ Duração: ${Math.floor(duration/60)} min\n🏋️ Volume Levantado: ${activeSession.totalVolume} kg`);
+            switchTab('dashboard');
+        }
+
+        function cancelWorkout() {
+            if(confirm("Tem certeza que deseja cancelar o treino em andamento? O progresso atual será perdido.")) {
+                clearInterval(activeSession.timerInterval);
+                if (restTimerInterval) clearInterval(restTimerInterval);
+                document.getElementById("timer-banner").style.display = "none";
+                switchTab('dashboard');
+            }
+        }
+
+        /* --- TELA DE HISTÓRICO --- */
+        function renderHistory() {
+            const container = document.getElementById("history-list");
+            container.innerHTML = "";
+
+            if (appData.history.length === 0) {
+                container.innerHTML = `<p style="color: var(--text-muted);">Nenhum treino registrado ainda.</p>`;
+                return;
+            }
+
+            appData.history.forEach(item => {
+                const dateObj = new Date(item.date);
+                const dateFormatted = dateObj.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+                const mins = Math.floor(item.durationSeconds / 60);
+
+                const card = document.createElement("div");
+                card.className = "card";
+                card.innerHTML = `
+                    <div class="card-header">
+                        <span class="card-title">${item.workoutName}</span>
+                        <span style="font-size:0.8rem; color:var(--primary);">${dateFormatted}</span>
+                    </div>
+                    <div style="display:flex; justify-size: space-between; font-size:0.85rem; color:var(--text-muted);">
+                        <span>⏱️ Duração: ${mins} min</span>
+                        <span>🏋️ Volume: ${item.totalVolume || 0} kg</span>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        /* --- TELA DE EVOLUÇÃO E RECORDES --- */
+        function renderEvolution() {
+            // Renderizar PRs
+            const prContainer = document.getElementById("pr-list");
+            prContainer.innerHTML = "";
+
+            const prKeys = Object.keys(appData.prs);
+            if (prKeys.length === 0) {
+                prContainer.innerHTML = `<p style="color: var(--text-muted);">Nenhum recorde registrado ainda. Complete treinos para gerar dados!</p>`;
+            } else {
+                prKeys.forEach(exName => {
+                    const row = document.createElement("div");
+                    row.className = "set-row";
+                    row.innerHTML = `
+                        <span style="font-weight:600;">${exName}</span>
+                        <span class="badge-pr">🏆 ${appData.prs[exName]} KG</span>
+                    `;
+                    prContainer.appendChild(row);
+                });
+            }
+
+            // Popular Select de Exercícios para o gráfico
+            const select = document.getElementById("exercise-chart-select");
+            select.innerHTML = "";
+            
+            // Coleta nome de todos os exercícios existentes
+            const allExercises = new Set();
+            appData.workouts.forEach(w => w.exercises.forEach(e => allExercises.add(e.name)));
+
+            if (allExercises.size === 0) {
+                select.innerHTML = `<option>Nenhum exercício encontrado</option>`;
+                return;
+            }
+
+            allExercises.forEach(exName => {
+                const opt = document.createElement("option");
+                opt.value = exName;
+                opt.innerText = exName;
+                select.appendChild(opt);
+            });
+
+            renderExerciseChart();
+        }
+
+        function renderExerciseChart() {
+            const canvas = document.getElementById("evolutionChart");
+            if (!canvas) return;
+            const ctx = canvas.getContext("2d");
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = 180;
+
+            const selectedEx = document.getElementById("exercise-chart-select").value;
+
+            // Simula histórico de cargas com base no PR e em registros do treino
+            // Na versão atual, gera uma curva evolutiva demonstrativa até o PR atual
+            const currentPR = appData.prs[selectedEx] || 10;
+            const dummyData = [
+                Math.round(currentPR * 0.7),
+                Math.round(currentPR * 0.8),
+                Math.round(currentPR * 0.9),
+                currentPR
+            ];
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Desenha linha do gráfico
+            ctx.strokeStyle = "#FFE600";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+
+            const stepX = canvas.width / (dummyData.length - 1 || 1);
+            dummyData.forEach((val, idx) => {
+                const x = idx * stepX;
+                const y = canvas.height - ((val / (currentPR * 1.2)) * canvas.height) - 20;
+
+                if (idx === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+
+            // Desenha pontos
+            dummyData.forEach((val, idx) => {
+                const x = idx * stepX;
+                const y = canvas.height - ((val / (currentPR * 1.2)) * canvas.height) - 20;
+
+                ctx.fillStyle = "#1E1E22";
+                ctx.strokeStyle = "#FFE600";
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(x, y, 6, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Texto do valor
+                ctx.fillStyle = "#FFFFFF";
+                ctx.font = "10px sans-serif";
+                ctx.textAlign = "center";
+                ctx.fillText(`${val}kg`, x, y - 10);
+            });
+        }
+
+        /* --- PERFIL DO USUÁRIO --- */
+        function populateProfileForm() {
+            document.getElementById("prof-name").value = appData.profile.name || "";
+            document.getElementById("prof-weight").value = appData.profile.weight || "";
+            document.getElementById("prof-height").value = appData.profile.height || "";
+            document.getElementById("prof-goal").value = appData.profile.goal || "Hipertrofia";
+        }
+
+        function saveProfile(e) {
+            e.preventDefault();
+            appData.profile.name = document.getElementById("prof-name").value;
+            appData.profile.weight = parseFloat(document.getElementById("prof-weight").value) || 0;
+            appData.profile.height = parseInt(document.getElementById("prof-height").value) || 0;
+            appData.profile.goal = document.getElementById("prof-goal").value;
+
+            saveData();
+            updateProfileUI();
+            alert("Perfil atualizado com sucesso!");
+        }
+
+        function updateProfileUI() {
+            const badge = document.getElementById("user-badge");
+            if (badge) badge.innerText = `${appData.profile.name} (${appData.profile.weight}kg)`;
+        }
+    </script>
+</body>
+</html>
